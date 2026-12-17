@@ -18,6 +18,10 @@ function client() {
     // S3_ENDPOINT is only for S3-compatible stores such as MinIO; leave it empty for AWS.
     endpoint: process.env.S3_ENDPOINT || undefined,
     forcePathStyle: !!process.env.S3_ENDPOINT,
+    // Dedicated variable names so unrelated AWS_* settings in your shell can never override these.
+    credentials: process.env.S3_ACCESS_KEY_ID && process.env.S3_SECRET_ACCESS_KEY
+      ? { accessKeyId: process.env.S3_ACCESS_KEY_ID, secretAccessKey: process.env.S3_SECRET_ACCESS_KEY }
+      : undefined,
     // Keep presigned URLs plain: no extra checksum parameters browsers can't satisfy.
     requestChecksumCalculation: "WHEN_REQUIRED",
     responseChecksumValidation: "WHEN_REQUIRED",

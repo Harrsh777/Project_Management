@@ -85,7 +85,7 @@ Settings live in `.env.local` (never committed). [`.env.example`](.env.example) 
 | `DATABASE_SSL`                           | No       | Secure connections are used automatically for remote databases; set to `false` to turn off |
 | `S3_BUCKET`                              | Yes      | Bucket that stores attachments                                        |
 | `S3_REGION`                              | Yes      | Region of that bucket                                                 |
-| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | Yes  | Credentials with read/write access to that bucket only                |
+| `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | Yes    | Credentials with read/write access to that bucket only                |
 | `S3_ENDPOINT`                            | No       | Only for S3-compatible services that aren't Amazon S3                 |
 | `APP_URL`                                | No       | Address people use to open the app; used for links in emails          |
 | `SMTP_URL`, `MAIL_FROM`                  | No       | Turn on email notifications (leave `SMTP_URL` empty to skip)          |

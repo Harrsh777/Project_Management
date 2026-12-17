@@ -128,8 +128,8 @@ DATABASE_URL=postgres://easehawk_admin:$DB_PASSWORD@$DB_HOST:5432/easehawk
 
 S3_BUCKET=$BUCKET
 S3_REGION=$REGION
-AWS_ACCESS_KEY_ID=$(echo "$KEYS" | cut -f1)
-AWS_SECRET_ACCESS_KEY=$(echo "$KEYS" | cut -f2)
+S3_ACCESS_KEY_ID=$(echo "$KEYS" | cut -f1)
+S3_SECRET_ACCESS_KEY=$(echo "$KEYS" | cut -f2)
 
 APP_URL=$APP_URL
 EOF
