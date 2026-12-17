@@ -37,14 +37,15 @@ export async function changeEmailAction(_: FormState, data: FormData): Promise<F
 }
 
 export async function changePasswordAction(_: FormState, data: FormData): Promise<FormState> {
-  const user = await requireUser();
+  const user = await requireUser({ allowPending: true });
   const next = String(data.get("new_password") ?? "");
   if (!verifyPassword(String(data.get("current_password") ?? ""), await passwordHashOf(user.id)))
     return { error: "Current password is incorrect." };
   if (next !== String(data.get("confirm_password") ?? "")) return { error: "New passwords don't match." };
   const error = checkPassword(next);
   if (error) return { error };
-  await run("UPDATE users SET password_hash = ? WHERE id = ?", hashPassword(next), user.id);
+  if (next === String(data.get("current_password") ?? "")) return { error: "Choose a different password from the current one." };
+  await run("UPDATE users SET password_hash = ?, must_change = FALSE WHERE id = ?", hashPassword(next), user.id);
   await dropSessions(user.id, true); // sign out other devices
   return { ok: true };
 }
@@ -67,7 +68,7 @@ export async function createUserAction(_: FormState, data: FormData): Promise<Fo
   if (!existing) {
     const emailError = await checkEmail(email);
     if (emailError) return { error: emailError };
-    await run("INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, ?)", name, email, hashPassword(password), role);
+    await run("INSERT INTO users (name, email, password_hash, role, must_change) VALUES (?, ?, ?, ?, TRUE)", name, email, hashPassword(password), role);
   } else {
     await run("UPDATE users SET name = ?, password_hash = ?, role = ?, active = TRUE WHERE id = ?", name, hashPassword(password), role, existing.id);
   }
@@ -94,7 +95,7 @@ export async function resetPasswordAction(id: number, _: FormState, data: FormDa
   const password = String(data.get("password") ?? "");
   const error = checkPassword(password);
   if (error) return { error };
-  await run("UPDATE users SET password_hash = ? WHERE id = ?", hashPassword(password), id);
+  await run("UPDATE users SET password_hash = ?, must_change = TRUE WHERE id = ?", hashPassword(password), id);
   await dropSessions(id);
   return { ok: true };
 }

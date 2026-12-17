@@ -8,12 +8,12 @@ import { input, label } from "./ui";
 type Action = (state: FormState, data: FormData) => Promise<FormState>;
 
 /** A small form that shows its own error / "Saved" message and clears itself on success. */
-export function SimpleForm({ action, submit, children, className = "space-y-4", resetOnSuccess = true }: {
-  action: Action; submit: string; children: React.ReactNode; className?: string; resetOnSuccess?: boolean;
+export function SimpleForm({ action, submit, children, className = "space-y-4", resetOnSuccess = true, onDone }: {
+  action: Action; submit: string; children: React.ReactNode; className?: string; resetOnSuccess?: boolean; onDone?: () => void;
 }) {
   const [state, formAction, pending] = useActionState(action, undefined);
   const form = useRef<HTMLFormElement>(null);
-  useEffect(() => { if (state?.ok && resetOnSuccess) form.current?.reset(); }, [state, resetOnSuccess]);
+  useEffect(() => { if (state?.ok) { if (resetOnSuccess) form.current?.reset(); onDone?.(); } }, [state, resetOnSuccess, onDone]);
   return (
     // Submitting via onSubmit (not `action=`) stops React 19 from clearing the fields when the server returns an error.
     <form

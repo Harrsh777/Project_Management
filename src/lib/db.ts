@@ -36,8 +36,10 @@ const SCHEMA = `
     email TEXT NOT NULL UNIQUE,
     password_hash TEXT NOT NULL,
     role TEXT NOT NULL CHECK (role IN ('admin', 'employee')),
-    active BOOLEAN NOT NULL DEFAULT TRUE
+    active BOOLEAN NOT NULL DEFAULT TRUE,
+    must_change BOOLEAN NOT NULL DEFAULT FALSE
   );
+  ALTER TABLE users ADD COLUMN IF NOT EXISTS must_change BOOLEAN NOT NULL DEFAULT FALSE;
   CREATE TABLE IF NOT EXISTS sessions (
     token TEXT PRIMARY KEY,
     user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -134,7 +136,7 @@ async function initialize(pool: Pool) {
       for (const [name, role] of PEOPLE) {
         const first = name.toLowerCase();
         await client.query(
-          "INSERT INTO users (name, email, password_hash, role) VALUES ($1, $2, $3, $4) ON CONFLICT (email) DO NOTHING",
+          "INSERT INTO users (name, email, password_hash, role, must_change) VALUES ($1, $2, $3, $4, TRUE) ON CONFLICT (email) DO NOTHING",
           [name, `${first}@easehawk.com`, hashPassword(`${first}@123`), role],
         );
       }

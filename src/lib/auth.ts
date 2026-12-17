@@ -43,7 +43,7 @@ export const getUser = cache(async (): Promise<User | null> => {
   const token = (await cookies()).get(COOKIE)?.value;
   if (!token) return null;
   const row = await get<User>(
-    `SELECT u.id, u.name, u.email, u.role FROM sessions s
+    `SELECT u.id, u.name, u.email, u.role, u.must_change FROM sessions s
      JOIN users u ON u.id = s.user_id
      WHERE s.token = ? AND s.expires_at > now() AND u.active`,
     token,
@@ -52,9 +52,11 @@ export const getUser = cache(async (): Promise<User | null> => {
 });
 
 /** For pages and actions: redirect to /login when signed out. */
-export async function requireUser(): Promise<User> {
+export async function requireUser(opts: { allowPending?: boolean } = {}): Promise<User> {
   const user = await getUser();
   if (!user) redirect("/login");
+  // Accounts with a temporary password must choose their own first.
+  if (user.must_change && !opts.allowPending) redirect("/welcome");
   return user;
 }
 

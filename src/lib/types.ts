@@ -12,7 +12,7 @@ export type Priority = (typeof PRIORITIES)[number];
 
 export type Role = "admin" | "employee";
 
-export type User = { id: number; name: string; email: string; role: Role };
+export type User = { id: number; name: string; email: string; role: Role; must_change?: boolean };
 export type ManagedUser = User & { active: boolean };
 export type Project = { id: number; name: string; description: string };
 
