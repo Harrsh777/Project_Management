@@ -9,6 +9,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { deleteAttachmentAction } from "@/lib/actions";
 import { toast } from "@/lib/toast";
+import { sendToS3 } from "@/lib/upload";
 import type { Attachment } from "@/lib/types";
 import { useConfirm } from "./Confirm";
 import { Time } from "./ui";
@@ -30,21 +31,6 @@ export function Attachments({ taskId, items, userId, isAdmin }: { taskId: number
     const timer = setInterval(() => setSeconds((s) => (s ?? 0) + 1), 1000);
     return () => clearInterval(timer);
   }, [seconds === null]);
-
-  /** Sends one file straight to S3 using a signed form, reporting progress as it goes. */
-  function sendToS3(file: File, form: { url: string; fields: Record<string, string> }, onProgress: (fraction: number) => void) {
-    return new Promise<void>((resolve, reject) => {
-      const body = new FormData();
-      Object.entries(form.fields).forEach(([k, v]) => body.append(k, v));
-      body.append("file", file); // must be the last field
-      const xhr = new XMLHttpRequest();
-      xhr.open("POST", form.url);
-      xhr.upload.onprogress = (e) => e.lengthComputable && onProgress(e.loaded / e.total);
-      xhr.onerror = () => reject(new Error("Couldn't reach storage. Check your connection."));
-      xhr.onload = () => (xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new Error("Storage rejected the file.")));
-      xhr.send(body);
-    });
-  }
 
   async function upload(files: File[]) {
     if (!files.length) return;

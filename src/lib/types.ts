@@ -47,3 +47,14 @@ export type Attachment = {
 export type Comment = { id: number; user_name: string; body: string; created_at: string };
 
 export type Notification = { id: number; message: string; link: string; read: boolean; created_at: string };
+
+export type Doc = {
+  id: number;
+  user_id: number;
+  user_name: string;
+  filename: string;
+  mime: string;
+  size: number;
+  is_public: boolean;
+  created_at: string;
+};

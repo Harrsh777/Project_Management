@@ -1,6 +1,6 @@
 import "server-only";
 import { all, get } from "./db";
-import type { Attachment, Comment, ManagedUser, Notification, Project, Task, User } from "./types";
+import type { Attachment, Comment, Doc, ManagedUser, Notification, Project, Task, User } from "./types";
 
 const TASK_SELECT = `
   SELECT t.id, t.title, t.description, t.status, t.priority, t.due_date,
@@ -64,5 +64,14 @@ export const unreadCount = async (userId: number) =>
 export const listNotifications = (userId: number) =>
   all<Notification>(
     "SELECT id, message, link, read, created_at FROM notifications WHERE user_id = ? ORDER BY id DESC LIMIT 100",
+    userId,
+  );
+
+/** Company-wide documents plus the user's own private ones. */
+export const listDocuments = (userId: number) =>
+  all<Doc>(
+    `SELECT d.id, d.user_id, u.name AS user_name, d.filename, d.mime, d.size, d.is_public, d.created_at
+     FROM documents d JOIN users u ON u.id = d.user_id
+     WHERE d.is_public OR d.user_id = ? ORDER BY d.id DESC`,
     userId,
   );

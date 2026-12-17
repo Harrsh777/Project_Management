@@ -38,6 +38,12 @@ function bucket() {
 export const newKey = (taskId: number) => `tasks/${taskId}/${randomUUID()}`;
 export const keyBelongsToTask = (key: string, taskId: number) => key.startsWith(`tasks/${taskId}/`);
 
+/** Documents live under documents/public/ (admin-shared) or documents/u<userId>/ (private). */
+export const newDocumentKey = (isPublic: boolean, userId: number) =>
+  `documents/${isPublic ? "public" : `u${userId}`}/${randomUUID()}`;
+export const documentKeyIsPublic = (key: string) => key.startsWith("documents/public/");
+export const keyBelongsToUserDocs = (key: string, userId: number) => key.startsWith(`documents/u${userId}/`);
+
 /** A signed form the browser can POST a file to. S3 itself enforces the type and size limits. */
 export async function presignUpload(key: string, mime: string) {
   return createPresignedPost(client(), {

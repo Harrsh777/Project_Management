@@ -2,7 +2,7 @@
 
 import { Icon } from "@makeplane/propel/components/icon";
 import {
-  AnalyticsOutline, BoardOutline, FolderOutline, GroupOutline, InboxOutline, ProjectsOutline, UserCogOutline, WorkItemsOutline,
+  AnalyticsOutline, BoardOutline, FileOutline, FolderOutline, GroupOutline, InboxOutline, ProjectsOutline, UserCogOutline, WorkItemsOutline,
 } from "@makeplane/propel/icons";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -54,6 +54,7 @@ export function SidebarNav({ isAdmin, projects }: { isAdmin: boolean; projects: 
       <Heading>Workspace</Heading>
       <Item href="/projects" icon={ProjectsOutline}>Projects</Item>
       <Item href="/people" icon={GroupOutline}>People</Item>
+      <Item href="/documents" icon={FileOutline}>Documents</Item>
 
       {projects.length > 0 && (
         <>

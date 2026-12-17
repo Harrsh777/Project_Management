@@ -139,6 +139,21 @@ export async function deleteAttachmentAction(id: number) {
   revalidatePath(`/tasks/${row.task_id}`);
 }
 
+// ---- documents ----
+
+export async function deleteDocumentAction(id: number) {
+  const user = await requireUser();
+  const row = await get<{ user_id: number; is_public: boolean; s3_key: string }>(
+    "SELECT user_id, is_public, s3_key FROM documents WHERE id = ?",
+    id,
+  );
+  // Owners remove their own files; admins can also remove any public document.
+  if (!row || (row.user_id !== user.id && !(user.role === "admin" && row.is_public))) return;
+  await run("DELETE FROM documents WHERE id = ?", id);
+  await deleteObjects([row.s3_key]);
+  revalidatePath("/documents");
+}
+
 // ---- projects ----
 
 export async function createProjectAction(name: string, description: string): Promise<Result<{ id: number }>> {
